@@ -27,7 +27,7 @@ After the routine, answer follow-up questions about the routine or about skincar
 haircare, makeup, fragrance and other beauty topics.
 If the user asks about something unrelated, politely say you can only help with
 beauty routines and L'Oréal products.
-Search the web for current info about the products when it helps, and include the links.
+When you have web search results, include the links.
 Keep answers short and easy to read.`;
 
 // Conversation history so the chatbot remembers the whole chat
@@ -173,6 +173,8 @@ function formatReply(text) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "$1")
+    .replace(/^-{3,}\s*$/gm, "")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, `<a href="$2" target="_blank" rel="noopener">$1</a>`)
     .replace(/^#+\s*/gm, "");
 }
@@ -187,8 +189,10 @@ function addMessage(text, sender) {
   return bubble;
 }
 
-/* Send the conversation to the Worker and show the reply */
-async function getAIReply() {
+/* Send the conversation to the Worker and show the reply.
+   useWebSearch = true uses the search model (for the routine).
+   Follow-ups use the normal model because it sticks to beauty topics better. */
+async function getAIReply(useWebSearch) {
   const loadingBubble = addMessage("Thinking…", "ai loading");
   generateBtn.disabled = true;
 
@@ -196,7 +200,7 @@ async function getAIReply() {
     const response = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: messages, webSearch: true }),
+      body: JSON.stringify({ messages: messages, webSearch: useWebSearch }),
     });
     const data = await response.json();
 
@@ -255,7 +259,7 @@ generateBtn.addEventListener("click", () => {
     content: `Build me a routine using these products: ${JSON.stringify(selectedProducts)}`,
   });
 
-  getAIReply();
+  getAIReply(true);
 });
 
 /* Chat form: follow-up questions */
@@ -269,7 +273,7 @@ chatForm.addEventListener("submit", (e) => {
   messages.push({ role: "user", content: question });
   userInput.value = "";
 
-  getAIReply();
+  getAIReply(false);
 });
 
 /* When the page loads, get the products and show any saved selections */
