@@ -256,7 +256,7 @@ generateBtn.addEventListener("click", () => {
   addMessage("Generate a routine with my selected products.", "user");
   messages.push({
     role: "user",
-    content: `Build me a routine using these products: ${JSON.stringify(selectedProducts)}`,
+    content: `Build me a routine using these products: ${JSON.stringify(selectedProducts)}. Include current info about these products from the web, with links.`,
   });
 
   getAIReply(true);
