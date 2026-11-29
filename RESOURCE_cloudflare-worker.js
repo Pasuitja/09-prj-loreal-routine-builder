@@ -26,7 +26,7 @@ export default {
 
     // If the page asks for web search, use the search model instead
     if (userInput.webSearch) {
-      requestBody.model = 'gpt-4o-search-preview';
+      requestBody.model = 'gpt-5-search-api';
       requestBody.web_search_options = {};
     }
 
